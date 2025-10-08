@@ -19,8 +19,8 @@ import { v4 as uuidv4 } from 'uuid';
 export class Board {
   // --- Estado del tablero ---
   state: BoardState = {
-    size: 9,
-    values: Array.from({ length: 9 }, () => Array(9).fill(0)),
+    size: 10,
+    values: Array.from({ length: 10 }, () => Array(10).fill(0)),
     cages: [],
     conflicts: new Set<string>()
   };
@@ -29,7 +29,6 @@ export class Board {
   isSelectingGroup = false;
 
   // --- Selecciones temporales ---
-  selected: { r: number; c: number } | null = null;
   selectedGroup: { r: number; c: number }[] = [];
 
   // --- Props para el modal ---
@@ -39,10 +38,6 @@ export class Board {
 
   constructor(private api: ApiService) {}
 
-  // Seleccionar celda individual
-  selectCell(r: number, c: number) {
-    this.state.selected = { r, c };
-  }
 
   // Alternar celda en grupo
   toggleCellInGroup(r: number, c: number) {
@@ -71,12 +66,6 @@ export class Board {
     return this.selectedGroup.some(p => p.r === r && p.c === c);
   }
 
-  // Abrir modal para definir cage
-  openCageModal() {
-    if (this.selectedGroup.length > 0) {
-      this.showModal = true;
-    }
-  }
 
   // Guardar cage
   addCage(op: '+' | '-' | '×' | '÷' | '=', target: number) {
@@ -107,12 +96,7 @@ export class Board {
     this.selectedGroup = [];
   }
 
-  // Etiqueta de cage en celda
-  getCageLabel(r: number, c: number): Cage | null {
-    return this.state.cages.find(cage =>
-      cage.cells.some(cell => cell.r === r && cell.c === c)
-    ) || null;
-  }
+
 
   // Random desde backend
   createRandomCages() {
@@ -155,25 +139,6 @@ export class Board {
     return minCell.r === r && minCell.c === c;
   }
 
-// Saber si esta celda necesita borde en un lado
-  isCageBorder(r: number, c: number, dir: 'top' | 'right' | 'bottom' | 'left'): boolean {
-    const cage = this.findCage(r, c);
-    if (!cage) return false;
-
-    if (dir === 'top') {
-      return r === 0 || !cage.cells.some(p => p.r === r - 1 && p.c === c);
-    }
-    if (dir === 'bottom') {
-      return r === this.state.size - 1 || !cage.cells.some(p => p.r === r + 1 && p.c === c);
-    }
-    if (dir === 'left') {
-      return c === 0 || !cage.cells.some(p => p.r === r && p.c === c - 1);
-    }
-    if (dir === 'right') {
-      return c === this.state.size - 1 || !cage.cells.some(p => p.r === r && p.c === c + 1);
-    }
-    return false;
-  }
 
 // ¿Es frontera entre cages?
   private isBoundaryBetweenCages(r: number, c: number, dir: 'top'|'right'|'bottom'|'left'): boolean {
